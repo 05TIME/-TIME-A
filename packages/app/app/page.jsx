@@ -102,6 +102,7 @@ export default function Page(){
     <header>
       <div><div className="eyebrow">TIMEŒ OS / COMMAND CENTER</div><h1>EXECUTION <span>ENGINE</span></h1><p>Persistent commands · realtime execution telemetry · verified business operations</p></div>
       <div className="status"><b>● LIVE</b><small>{active} active nodes</small></div>
+      <a href="/forex" style={{color:"#dce4ec",fontSize:11,letterSpacing:1.5,textDecoration:"none",border:"1px solid #344355",padding:"10px 14px",borderRadius:7}}>OPEN FOREX AI →</a>
     </header>
 
     <section className="panel" style={{marginTop:18}}>
