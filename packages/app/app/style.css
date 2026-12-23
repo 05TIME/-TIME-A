@@ -17,3 +17,24 @@
 .forex-footer{display:flex;justify-content:space-between;border-top:1px solid #202a36;padding-top:20px;margin-top:24px}.forex-footer b{font-size:10px;letter-spacing:2px}.forex-footer span{font-size:9px;letter-spacing:1.4px;color:#7e8a99}
 @media(max-width:900px){.forex-shell{padding:20px}.forex-nav-links{gap:10px}.forex-nav-links a{display:none}.forex-hero{padding:50px 0 35px;align-items:flex-start;flex-direction:column}.forex-stats{grid-template-columns:repeat(2,1fr)}.forex-watchlist{grid-template-columns:repeat(2,1fr)}.forex-engine-grid{grid-template-columns:repeat(2,1fr)}.forex-risk-layout{grid-template-columns:1fr;gap:20px}.forex-section-heading{align-items:flex-start;gap:10px;flex-direction:column}}
 @media(max-width:480px){.forex-engine-grid{grid-template-columns:1fr}.forex-footer{gap:12px;flex-direction:column}.forex-hero h1{letter-spacing:-2px}}
+
+
+.forex-pulse.is-live{background:#9daebf;box-shadow:0 0 14px #9daebf}
+.forex-refresh{align-self:flex-start;margin-top:5px;border:1px solid #3b4856;background:#111a24;color:#dce5ef;border-radius:5px;padding:8px 10px;font-size:9px;letter-spacing:1px;cursor:pointer}
+.forex-refresh:disabled{opacity:.5;cursor:wait}
+.forex-market-controls{display:flex;align-items:flex-end;gap:12px;margin:16px 0}
+.forex-market-controls label{display:flex;flex-direction:column;gap:7px;color:#8290a0;font-size:9px;letter-spacing:1.2px}
+.forex-market-controls select{min-width:140px;padding:10px 12px;border:1px solid #2b3948;border-radius:6px;background:#0a1119;color:#eef2f7}
+.forex-attribution{margin-left:auto;color:#738192;font-size:9px}
+.forex-chart-panel{border:1px solid #202a36;background:#080d13;border-radius:8px;padding:16px}
+.forex-chart-head{display:flex;justify-content:space-between;color:#aab6c3;font-size:11px;margin-bottom:14px}
+.forex-chart-head span{color:#748294}
+.forex-chart{width:100%;height:230px;display:block}
+.forex-chart-empty{height:230px;display:grid;place-items:center;color:#718092;font-size:12px}
+.forex-candle-table{margin-top:10px;border:1px solid #202a36;border-radius:7px;overflow:hidden}
+.forex-candle-row{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:8px;padding:10px 12px;border-bottom:1px solid #17212c;font:10px ui-monospace,monospace;color:#aab6c3}
+.forex-candle-row:last-child{border-bottom:0}
+.forex-candle-head{color:#718092;font-size:8px;letter-spacing:1px;background:#0a1119}
+.forex-no-bars,.forex-inline-error{padding:16px;color:#d3a45e;font-size:11px}
+.forex-positive{color:#a9c5b5}.forex-negative{color:#d2a5a5}
+@media(max-width:700px){.forex-market-controls{align-items:stretch;flex-direction:column}.forex-market-controls select{width:100%}.forex-attribution{margin-left:0}.forex-candle-row{font-size:8px;gap:4px;padding:9px 6px}.forex-chart{height:180px}}
