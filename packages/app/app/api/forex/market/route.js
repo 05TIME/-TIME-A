@@ -51,12 +51,11 @@ export async function GET(request) {
     order: "asc",
     timezone: "UTC",
     format: "JSON",
-    apikey: apiKey,
   }).toString();
 
   try {
     const response = await fetch(url, {
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", Authorization: `apikey ${apiKey}` },
       signal: AbortSignal.timeout(12000),
       cache: "no-store",
     });
