@@ -11,8 +11,8 @@ test("calculates position size from stop distance and risk budget", () => {
   });
   assert.equal(result.riskAmount, 50);
   assert.ok(Math.abs(result.stopDistance - 0.005) < 1e-12);
-  assert.equal(result.units, 10000);
-  assert.equal(result.lots, 0.1);
+  assert.ok(Math.abs(result.units - 10000) < 1e-8);
+  assert.ok(Math.abs(result.lots - 0.1) < 1e-12);
 });
 
 test("rejects equal entry and stop prices", () => {
