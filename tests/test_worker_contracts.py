@@ -20,7 +20,19 @@ def test_worker_never_executes_external_action_without_business_context():
     assert 'business_id_required' in source
 
 
-def test_worker_is_scheduled_and_manually invokable():
+def test_worker_is_scheduled_and_manually_invokable():
     source = read('.github/workflows/timeoe_worker.yml')
     assert "cron: '*/5 * * * *'" in source
     assert 'workflow_dispatch:' in source
+
+
+def test_intelligence_api_is_authenticated_owner_scoped_and_audited():
+    source = read('packages/app/app/api/intelligence/route.js')
+    assert 'getAuthenticatedUser()' in source
+    assert ".eq('owner_id', user.id)" in source
+    assert "from('timeoe_scenarios')" in source
+    assert "from('timeoe_simulation_runs')" in source
+    assert 'new engine.TimeoeEngine' in source
+    assert "status: 'COMPLETED'" in source
+    assert 'audit_events' in source
+    assert 'approval_required_for_external_actions: true' in source

@@ -1,0 +1,30 @@
+name: TIMEŒ App Build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feature/future-intelligence-core]
+
+jobs:
+  build-app:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install Workspace Dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build TIMEŒ App
+        run: npm run build --workspace=@timeoe/app
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://build-placeholder.supabase.co
+          SUPABASE_SECRET_KEY: build-only-placeholder
+          SUPABASE_SERVICE_ROLE_KEY: build-only-placeholder
