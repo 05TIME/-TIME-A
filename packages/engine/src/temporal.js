@@ -208,10 +208,54 @@ function simulateCounterfactual(input = {}) {
   };
 }
 
+function runTemporalAnalysis(mode, input = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new TypeError('analysis input must be an object');
+  }
+  let result;
+  let modelVersion;
+  switch (mode) {
+    case 'historical':
+      result = analyzePast(input.events || []);
+      modelVersion = 'timeoe-historical-descriptive/0.1.0';
+      break;
+    case 'forecast':
+      result = predictFuture(input.points || [], { horizon: input.horizon ?? DEFAULT_HORIZON });
+      modelVersion = result.model_version || 'timeoe-temporal-baseline/0.1.0';
+      break;
+    case 'causal':
+      result = assessCausalEvidence({
+        design: input.design,
+        assumptions: input.assumptions,
+        evidence: input.evidence,
+      });
+      modelVersion = 'timeoe-causal-assessment/0.1.0';
+      break;
+    case 'counterfactual':
+      result = simulateCounterfactual({
+        baseline: input.baseline,
+        intervention: input.intervention,
+        assumptions: input.assumptions,
+      });
+      modelVersion = 'timeoe-counterfactual-specification/0.1.0';
+      break;
+    default:
+      throw new TypeError('unsupported analysis mode: ' + mode);
+  }
+  return {
+    mode,
+    model_version: modelVersion,
+    result,
+    uncertainty: result.uncertainty ?? null,
+    limitations: Array.isArray(result.limitations) ? result.limitations : [],
+  };
+}
+
 module.exports = {
   normalizeTemporalEvents,
   analyzePast,
   predictFuture,
   assessCausalEvidence,
   simulateCounterfactual,
+  runTemporalAnalysis,
 };
