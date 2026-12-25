@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getAuthenticatedUser } from '../../../lib/auth';
 import temporal from '../../../../engine/src/temporal.js';
+import engine from '../../../../engine/src/index.js';
 
 export const runtime = 'nodejs';
 
@@ -111,7 +112,21 @@ export async function POST(request) {
     if (runError) throw runError;
     runId = run.id;
 
-    const analysis = temporal.runTemporalAnalysis(mode, analysisInput);
+    const commandEngine = new engine.TimeoeEngine({
+      workers: {
+        'temporal-analysis': async () => temporal.runTemporalAnalysis(mode, analysisInput),
+      },
+    });
+    const command = commandEngine.command({ mode, scenario_id: scenario.id, run_id: run.id });
+    const [task] = commandEngine.plan(command.commandId, [
+      { name: 'Execute temporal analysis', worker: 'temporal-analysis', dependencies: [] },
+    ]);
+    await commandEngine.runReady();
+    if (task.state !== engine.STATES.VERIFIED) {
+      throw new Error(task.error || 'Command engine did not verify the temporal analysis task');
+    }
+    const analysis = task.result;
+    const executionGraph = commandEngine.graph.snapshot();
     const { data: completedRun, error: completeError } = await supabase
       .from('timeoe_simulation_runs')
       .update({
@@ -135,7 +150,11 @@ export async function POST(request) {
       analysis,
       command_handoff: {
         accepted: true,
+        command_id: command.commandId,
         execution: 'completed',
+        task_count: executionGraph.tasks.length,
+        verified_tasks: executionGraph.tasks.filter(item => item.state === engine.STATES.VERIFIED).length,
+        audit_events: executionGraph.events,
         approval_required_for_external_actions: true,
       },
     }, { status: 201 });
