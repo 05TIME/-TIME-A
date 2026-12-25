@@ -8,6 +8,7 @@ const {
   predictFuture,
   assessCausalEvidence,
   simulateCounterfactual,
+  runTemporalAnalysis,
 } = require('./temporal');
 
 test('normalizes events and preserves stable ordering for equal timestamps', () => {
@@ -78,3 +79,14 @@ test('counterfactual specification never mutates factual history', () => {
   assert.equal(result.model_required, true);
 });
 
+
+test('runTemporalAnalysis dispatches supported modes and versions results', () => {
+  const historical = runTemporalAnalysis('historical', { events: [] });
+  assert.equal(historical.mode, 'historical');
+  assert.equal(historical.model_version, 'timeoe-historical-descriptive/0.1.0');
+  const causal = runTemporalAnalysis('causal', { design: 'observational' });
+  assert.equal(causal.result.effect_estimated, false);
+  const counterfactual = runTemporalAnalysis('counterfactual', { intervention: { treatment: 'A' } });
+  assert.equal(counterfactual.result.factual_history_modified, false);
+  assert.throws(() => runTemporalAnalysis('unknown', {}), /unsupported analysis mode/);
+});
