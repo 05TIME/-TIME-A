@@ -1,0 +1,10 @@
+{
+  "name": "@timeoe/forex-engine",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Deterministic quantitative and risk primitives for TIMEŒ AI Forex",
+  "main": "src/risk.js",
+  "scripts": {
+    "test": "node --test"
+  }
+}
