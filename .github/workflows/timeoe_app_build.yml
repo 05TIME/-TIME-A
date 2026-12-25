@@ -20,7 +20,7 @@ jobs:
           cache: npm
 
       - name: Install Workspace Dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Build TIMEŒ App
         run: npm run build --workspace=@timeoe/app
