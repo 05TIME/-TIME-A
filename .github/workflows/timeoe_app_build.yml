@@ -24,3 +24,6 @@ jobs:
 
       - name: Build TIMEŒ App
         run: npm run build --workspace=@timeoe/app
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://build-placeholder.supabase.co
+          SUPABASE_SECRET_KEY: build-only-placeholder
