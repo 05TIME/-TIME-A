@@ -1,0 +1,30 @@
+name: TIMEŒ Engine Tests
+
+on:
+  pull_request:
+    paths:
+      - "packages/engine/**"
+      - "package.json"
+      - ".github/workflows/timeoe-engine-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "packages/engine/**"
+      - "package.json"
+      - ".github/workflows/timeoe-engine-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  engine-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run engine workspace tests
+        run: npm test --workspace @timeoe/engine
