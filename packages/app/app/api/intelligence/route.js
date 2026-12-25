@@ -189,13 +189,20 @@ export async function GET(request) {
     if (chamberError) throw chamberError;
     if (!chamber) return NextResponse.json({ error: 'Chamber not found' }, { status: 404 });
 
+    const { data: scenarios, error: scenariosError } = await supabase
+      .from('timeoe_scenarios')
+      .select('id')
+      .eq('chamber_id', chamber.id)
+      .eq('owner_id', user.id);
+    if (scenariosError) throw scenariosError;
+    const scenarioIds = (scenarios || []).map(item => item.id);
+    if (!scenarioIds.length) return NextResponse.json({ runs: [] });
+
     const { data, error } = await supabase
       .from('timeoe_simulation_runs')
       .select('id, scenario_id, mode, status, model_version, result, uncertainty, limitations, error, created_at, started_at, completed_at')
       .eq('owner_id', user.id)
-      .in('scenario_id', (
-        await supabase.from('timeoe_scenarios').select('id').eq('chamber_id', chamber.id).eq('owner_id', user.id)
-      ).data?.map(item => item.id) || [])
+      .in('scenario_id', scenarioIds)
       .order('created_at', { ascending: false })
       .limit(50);
     if (error) throw error;
