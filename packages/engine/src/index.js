@@ -25,4 +25,6 @@ class TimeoeEngine {
   }
 }
 
-module.exports={ExecutionGraph,TimeoeEngine,STATES};
+const chamber = require('./chamber');
+
+module.exports={ExecutionGraph,TimeoeEngine,STATES,...chamber};
