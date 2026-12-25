@@ -90,3 +90,11 @@ test('runTemporalAnalysis dispatches supported modes and versions results', () =
   assert.equal(counterfactual.result.factual_history_modified, false);
   assert.throws(() => runTemporalAnalysis('unknown', {}), /unsupported analysis mode/);
 });
+
+test('forecast rejects missing and coerced non-numeric observations', () => {
+  const dates = Array.from({ length: 5 }, (_, i) => new Date(Date.UTC(2026, 0, i + 1)).toISOString());
+  for (const value of [null, false, '', '12']) {
+    const points = dates.map((timestamp, index) => ({ timestamp, value: index === 2 ? value : index }));
+    assert.throws(() => predictFuture(points), /finite number/);
+  }
+});
