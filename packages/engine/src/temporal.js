@@ -91,12 +91,12 @@ function predictFuture(points = [], options = {}) {
     return {
       index,
       time: asTimestamp(point.timestamp ?? point.occurred_at, 'point[' + index + '].timestamp'),
-      value: Number(point.value),
+      value: point.value,
     };
   }).sort((a, b) => a.time - b.time || a.index - b.index);
 
-  if (sorted.some(point => !Number.isFinite(point.value))) {
-    throw new TypeError('each point.value must be numeric');
+  if (sorted.some(point => typeof point.value !== 'number' || !Number.isFinite(point.value))) {
+    throw new TypeError('each point.value must be a finite number');
   }
   if (new Set(sorted.map(point => point.time)).size !== sorted.length) {
     throw new RangeError('duplicate timestamps are not supported');
