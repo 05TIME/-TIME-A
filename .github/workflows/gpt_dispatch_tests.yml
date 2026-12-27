@@ -9,7 +9,8 @@ on:
 
 jobs:
   execute-tests:
-    runs-on: ubuntu-latest
+    # Pin to 24.04: the 26.04 image does not currently publish Python 3.11.11.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout Repository
