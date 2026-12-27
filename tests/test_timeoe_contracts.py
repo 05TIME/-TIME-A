@@ -10,8 +10,9 @@ def read(path):
 def test_dispatch_workflow_exists_and_has_required_triggers():
     workflow = read('.github/workflows/gpt_dispatch_tests.yml')
     assert 'repository_dispatch:' in workflow
-    assert 'run_telemetry_test' in workflow
-    assert 'run_all_tests' in workflow
+    assert 'pull_request:' in workflow
+    assert 'actions/setup-python@v5' in workflow
+    assert 'pytest pytest-asyncio' in workflow
     assert 'pytest -v --tb=short' in workflow
 
 

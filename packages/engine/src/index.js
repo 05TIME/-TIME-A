@@ -26,5 +26,6 @@ class TimeoeEngine {
 }
 
 const chamber = require('./chamber');
+const temporal = require('./temporal');
 
-module.exports={ExecutionGraph,TimeoeEngine,STATES,...chamber};
+module.exports={ExecutionGraph,TimeoeEngine,STATES,...chamber,...temporal};
