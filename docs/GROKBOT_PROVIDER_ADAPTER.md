@@ -11,8 +11,7 @@ scheme, or response contract, so the engine does not guess one.
 
 The transport receives a request containing a stable SHA-256 request ID,
 command/task identifiers, task input, and a structured-output contract. It must
-return an object containing a `proposal` object, with optional `summary` and
-evidence` array.
+return an object containing a `proposal` object, with optional `summary` and an `evidence` array.
 
 ```js
 const { TimeoeEngine } = require('./index');
