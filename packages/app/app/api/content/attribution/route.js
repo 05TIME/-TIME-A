@@ -1,19 +1,11 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, createBusinessAction, emitBusinessEvent } from '../../../lib/business-actions';
-import { getAuthenticatedUser } from '../../../lib/auth';
-
-async function requireBusinessMember(request, businessId) {
-  const user = await getAuthenticatedUser(request);
-  if (!user) return { error: NextResponse.json({ error: 'Authentication required' }, { status: 401 }) };
-  const { data: membership, error } = await supabaseAdmin
-    .from('memberships').select('id,role').eq('business_id', businessId).eq('user_id', user.id).maybeSingle();
-  if (error) throw error;
-  if (!membership) return { error: NextResponse.json({ error: 'Business access denied' }, { status: 403 }) };
-  return { user, membership };
-}
+import { getAuthenticatedUser, requireBusinessMember } from '../../../lib/auth';
 
 export async function POST(request) {
   try {
+    const user = await getAuthenticatedUser(request);
+    if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     const body = await request.json().catch(() => ({}));
     const { campaign_id, event_type = 'SALE', external_event_id = null, revenue_amount, currency = 'USD', metadata = {} } = body;
     const amount = Number(revenue_amount);

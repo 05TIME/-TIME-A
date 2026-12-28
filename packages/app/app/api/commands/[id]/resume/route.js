@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '../../../../lib/business-actions';
-import { getAuthenticatedUser } from '../../../../lib/auth';
+import { getAuthenticatedUser, getInternalAppUrl, requireBusinessMember } from '../../../../lib/auth';
 
 async function emit(command, eventType, state, payload = {}) {
   const { error } = await supabaseAdmin.from('timeoe_events').insert({ command_id: command.id, event_type: eventType, state, payload });
@@ -12,8 +12,12 @@ export async function POST(request, { params }) {
     const user = await getAuthenticatedUser(request);
     if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
 
-    const { data: command, error: commandError } = await supabaseAdmin.from('timeoe_commands').select('*').eq('id', params.id).single();
+    const { id } = await params;
+    const { data: command, error: commandError } = await supabaseAdmin.from('timeoe_commands').select('*').eq('id', id).single();
     if (commandError) throw commandError;
+
+    const access = await requireBusinessMember(request, command.business_id);
+    if (access.error) return access.error;
 
     const { data: actions, error: actionError } = await supabaseAdmin
       .from('timeoe_business_actions')
@@ -33,8 +37,7 @@ export async function POST(request, { params }) {
     await supabaseAdmin.from('timeoe_commands').update({ status: 'RUNNING' }).eq('id', command.id);
     await emit(command, 'COMMAND_RESUMED', 'RUNNING', { command_id: command.id, resumed_by: user.id });
 
-    const origin = new URL(request.url);
-    const executeUrl = `${origin.origin}/api/commands/${command.id}/execute`;
+    const executeUrl = `${getInternalAppUrl(request)}/api/commands/${command.id}/execute`;
     const workerSecret = process.env.TIMEOE_WORKER_SECRET;
     if (!workerSecret) throw new Error('TIMEOE_WORKER_SECRET is not configured');
     const response = await fetch(executeUrl, { method: 'POST', headers: { 'content-type': 'application/json', 'x-timeoe-worker-secret': workerSecret } });

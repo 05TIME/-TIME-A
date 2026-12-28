@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, emitBusinessEvent } from '../../../../lib/business-actions';
-import { getAuthenticatedUser } from '../../../../lib/auth';
+import { getAuthenticatedUser, requireBusinessMember } from '../../../../lib/auth';
 
 export async function POST(request, { params }) {
   try {
@@ -13,8 +13,14 @@ export async function POST(request, { params }) {
       return NextResponse.json({ error: 'approved_by must match the authenticated user' }, { status: 403 });
     }
 
-    const { data: action, error: actionError } = await supabaseAdmin.from('timeoe_business_actions').select('*').eq('id', params.id).single();
+    const { id } = await params;
+    if (!id) return NextResponse.json({ error: 'Action id is required' }, { status: 400 });
+    const { data: action, error: actionError } = await supabaseAdmin.from('timeoe_business_actions').select('*').eq('id', id).single();
     if (actionError) throw actionError;
+
+    const access = await requireBusinessMember(request, action.business_id);
+    if (access.error) return access.error;
+
     if (action.status !== 'PENDING_APPROVAL') return NextResponse.json({ error: `Action is ${action.status}, not pending approval` }, { status: 409 });
 
     const { data: approved, error } = await supabaseAdmin.from('timeoe_business_actions').update({

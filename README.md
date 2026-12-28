@@ -12,6 +12,16 @@ TIMEŒ is an execution-oriented business operating system: **COMMAND → PLAN �
 
 The engine is intentionally deterministic at its core. Real integrations (AI providers, payments, CRM, calendars, property operations, etc.) plug in as workers and should remain behind approval and verification boundaries where actions have financial, legal, or external consequences.
 
+## Local development
+
+```bash
+npm ci
+npm test
+npm run build
+```
+
+Copy `packages/app/.env.example` to `packages/app/.env.local` and fill in the required secrets before starting the Command Center.
+
 ## Next layers
 
 - persistent Supabase event/task adapter

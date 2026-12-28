@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, emitBusinessEvent } from '../../../../lib/business-actions';
 import { recordVerifiedRevenue } from '../../../../lib/revenue';
-import { getAuthenticatedUser } from '../../../../lib/auth';
+import { getAuthenticatedUser, requireBusinessMember } from '../../../../lib/auth';
 
 export async function POST(request, { params }) {
   let action;
@@ -10,9 +10,14 @@ export async function POST(request, { params }) {
     const user = await getAuthenticatedUser(request);
     if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
 
-    const { data, error } = await supabaseAdmin.from('timeoe_business_actions').select('*').eq('id', params.id).single();
+    const { id } = await params;
+    const { data, error } = await supabaseAdmin.from('timeoe_business_actions').select('*').eq('id', id).single();
     if (error) throw error;
     action = data;
+
+    const access = await requireBusinessMember(request, action.business_id);
+    if (access.error) return access.error;
+
     if (!['READY', 'APPROVED'].includes(action.status)) return NextResponse.json({ error: `Action is ${action.status} and cannot execute` }, { status: 409 });
 
     const { data: lockedAction, error: lockError } = await supabaseAdmin
@@ -37,7 +42,9 @@ export async function POST(request, { params }) {
       return NextResponse.json({ action_id: action.id, status: 'WAITING', reason: 'provider_adapter_not_configured' });
     }
 
-    const response = await fetch(adapterUrl, { method: 'POST', headers: { 'content-type': 'application/json', 'x-timeoe-action-id': action.id }, body: JSON.stringify({ action_id: action.id, action_type: action.action_type, business_id: action.business_id, payload: action.payload }) });
+    const adapterHeaders = { 'content-type': 'application/json', 'x-timeoe-action-id': action.id };
+    if (process.env.TIMEOE_WORKER_SECRET) adapterHeaders['x-timeoe-worker-secret'] = process.env.TIMEOE_WORKER_SECRET;
+    const response = await fetch(adapterUrl, { method: 'POST', headers: adapterHeaders, body: JSON.stringify({ action_id: action.id, action_type: action.action_type, business_id: action.business_id, payload: action.payload }) });
     const text = await response.text();
     if (!response.ok) throw new Error(`Provider adapter returned ${response.status}: ${text.slice(0, 500)}`);
     let adapterResult;

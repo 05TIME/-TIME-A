@@ -1,14 +1,22 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, emitBusinessEvent } from '../../../lib/business-actions';
+import { getAuthenticatedUser, readJson, requireBusinessMember } from '../../../lib/auth';
 
 const PLATFORMS = ['instagram', 'tiktok', 'youtube', 'x', 'facebook', 'linkedin'];
 
 export async function POST(request) {
   try {
-    const body = await request.json().catch(() => ({}));
+    const user = await getAuthenticatedUser(request);
+    if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    const parsed = await readJson(request);
+    if (parsed.error) return parsed.error;
+    const body = parsed.body || {};
     const { business_id, title, brief, creator_id = null, channel_id = null, platform = 'x' } = body;
     if (!business_id || !title) return NextResponse.json({ error: 'business_id and title are required' }, { status: 400 });
     if (!PLATFORMS.includes(String(platform).toLowerCase())) return NextResponse.json({ error: 'Unsupported social platform' }, { status: 400 });
+
+    const access = await requireBusinessMember(request, business_id);
+    if (access.error) return access.error;
 
     const attributionCode = `TIMEOE-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const { data: campaign, error } = await supabaseAdmin.from('timeoe_content_campaigns').insert({
@@ -35,7 +43,8 @@ export async function POST(request) {
 export async function GET(request) {
   try {
     const businessId = new URL(request.url).searchParams.get('business_id');
-    if (!businessId) return NextResponse.json({ error: 'business_id is required' }, { status: 400 });
+    const access = await requireBusinessMember(request, businessId);
+    if (access.error) return access.error;
     const { data, error } = await supabaseAdmin.from('timeoe_content_campaigns').select('*, timeoe_content_posts(*), timeoe_creators(*)').eq('business_id', businessId).order('created_at', { ascending: false });
     if (error) throw error;
     return NextResponse.json({ campaigns: data || [] });

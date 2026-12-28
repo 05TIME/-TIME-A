@@ -10,7 +10,7 @@ const PRODUCTS = {
 export async function POST(request) {
   try {
     const secret = process.env.PAYSTACK_SECRET_KEY;
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
+    const appUrl = (process.env.TIMEOE_APP_URL || process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '');
     if (!secret) return NextResponse.json({ error: 'Payment provider is not configured' }, { status: 503 });
 
     const body = await request.json().catch(() => ({}));

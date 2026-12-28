@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
@@ -29,5 +30,9 @@ export async function getAuthenticatedUser() {
 
 export function workerAuthorized(request) {
   const secret = process.env.TIMEOE_WORKER_SECRET;
-  return Boolean(secret) && request.headers.get('x-timeoe-worker-secret') === secret;
+  const provided = request.headers.get('x-timeoe-worker-secret');
+  if (!secret || !provided) return false;
+  const left = createHash('sha256').update(String(provided)).digest();
+  const right = createHash('sha256').update(String(secret)).digest();
+  return timingSafeEqual(left, right);
 }

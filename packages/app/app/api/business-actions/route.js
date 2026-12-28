@@ -1,15 +1,18 @@
 import { NextResponse } from 'next/server';
 import { createBusinessAction } from '../../lib/business-actions';
-import { getAuthenticatedUser } from '../../lib/auth';
+import { readJson, requireBusinessMember } from '../../lib/auth';
 
 export async function POST(request) {
   try {
-    const user = await getAuthenticatedUser(request);
-    if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-
-    const body = await request.json();
+    const parsed = await readJson(request);
+    if (parsed.error) return parsed.error;
+    const body = parsed.body || {};
     const { business_id, command_id = null, task_id = null, action_type, provider = 'internal', payload = {}, amount = 0, currency = 'USD' } = body;
     if (!business_id || !action_type) return NextResponse.json({ error: 'business_id and action_type are required' }, { status: 400 });
+
+    const access = await requireBusinessMember(request, business_id);
+    if (access.error) return access.error;
+
     const action = await createBusinessAction({
       businessId: business_id,
       commandId: command_id,
@@ -19,7 +22,7 @@ export async function POST(request) {
       payload,
       amount,
       currency,
-      requestedBy: user.id
+      requestedBy: access.user.id
     });
     return NextResponse.json({ action, status: action.status, approval_required: action.requires_approval });
   } catch (error) {

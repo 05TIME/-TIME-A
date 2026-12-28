@@ -1,4 +1,7 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { supabaseAdmin } from './business-actions';
 
 function getAuthClient() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -6,6 +9,13 @@ function getAuthClient() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, key, {
     auth: { autoRefreshToken: false, persistSession: false }
   });
+}
+
+export function secretsMatch(provided, expected) {
+  if (!provided || !expected) return false;
+  const left = createHash('sha256').update(String(provided)).digest();
+  const right = createHash('sha256').update(String(expected)).digest();
+  return timingSafeEqual(left, right);
 }
 
 export async function getAuthenticatedUser(request) {
@@ -20,7 +30,40 @@ export async function getAuthenticatedUser(request) {
 }
 
 export function workerAuthorized(request) {
-  const configured = process.env.TIMEOE_WORKER_SECRET;
-  if (!configured) return false;
-  return request.headers.get('x-timeoe-worker-secret') === configured;
+  return secretsMatch(request.headers.get('x-timeoe-worker-secret'), process.env.TIMEOE_WORKER_SECRET);
+}
+
+export function getInternalAppUrl(request) {
+  const configured = process.env.TIMEOE_APP_URL || process.env.NEXT_PUBLIC_APP_URL;
+  if (configured) return configured.replace(/\/$/, '');
+  return new URL(request.url).origin;
+}
+
+export async function requireBusinessMember(request, businessId) {
+  const user = await getAuthenticatedUser(request);
+  if (!user) {
+    return { error: NextResponse.json({ error: 'Authentication required' }, { status: 401 }) };
+  }
+  if (!businessId) {
+    return { error: NextResponse.json({ error: 'business_id is required' }, { status: 400 }) };
+  }
+  const { data: membership, error } = await supabaseAdmin
+    .from('memberships')
+    .select('id,role,business_id')
+    .eq('business_id', businessId)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!membership) {
+    return { error: NextResponse.json({ error: 'Business access denied' }, { status: 403 }) };
+  }
+  return { user, membership };
+}
+
+export async function readJson(request) {
+  try {
+    return { body: await request.json() };
+  } catch {
+    return { error: NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }) };
+  }
 }

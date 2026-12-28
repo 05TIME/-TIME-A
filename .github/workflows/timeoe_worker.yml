@@ -5,6 +5,9 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   worker:
     runs-on: ubuntu-latest
@@ -14,7 +17,10 @@ jobs:
           APP_URL: ${{ secrets.TIMEOE_APP_URL }}
           WORKER_SECRET: ${{ secrets.TIMEOE_WORKER_SECRET }}
         run: |
-          test -n "$APP_URL"
+          if [ -z "$APP_URL" ] || [ -z "$WORKER_SECRET" ]; then
+            echo "TIMEOE_APP_URL or TIMEOE_WORKER_SECRET is not configured; skipping worker tick."
+            exit 0
+          fi
           curl --fail-with-body -X POST "$APP_URL/api/worker?limit=10" \
             -H 'content-type: application/json' \
             -H "x-timeoe-worker-secret: $WORKER_SECRET"
