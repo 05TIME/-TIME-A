@@ -20,7 +20,8 @@ def test_worker_never_executes_external_action_without_business_context():
     assert 'business_id_required' in source
 
 
-def test_worker_is_scheduled_and_manually invokable():
+def test_worker_is_scheduled_and_manually_invokable():
     source = read('.github/workflows/timeoe_worker.yml')
     assert "cron: '*/5 * * * *'" in source
     assert 'workflow_dispatch:' in source
+    assert 'TIMEOE_APP_URL or TIMEOE_WORKER_SECRET is not configured; skipping worker tick.' in source

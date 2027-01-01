@@ -2,10 +2,14 @@ name: TIMEŒ GPT Dispatch Test Runner
 
 on:
   repository_dispatch:
+    types: [run_telemetry_test, run_all_tests]
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   execute-tests:
@@ -13,12 +17,12 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
         with:
-          python-version: "3.11.11"
+          python-version: "3.12"
 
       - name: Install Test Dependencies
         run: |
