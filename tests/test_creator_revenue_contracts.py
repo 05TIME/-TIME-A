@@ -9,9 +9,11 @@ def read(path):
 
 def test_creator_attribution_requires_authenticated_business_access():
     source = read('packages/app/app/api/content/attribution/route.js')
-    assert 'getAuthenticatedUser' in source
-    assert "from('memberships')" in source
-    assert 'Business access denied' in source
+    auth = read('packages/app/app/lib/auth.js')
+    assert 'requireBusinessMember' in source
+    assert 'getAuthenticatedUser' in auth
+    assert "from('memberships')" in auth
+    assert 'Business access denied' in auth
 
 
 def test_creator_attribution_creates_approval_gated_payout():

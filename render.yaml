@@ -27,7 +27,13 @@ services:
       - key: TIMEOE_APP_URL
         sync: false
       - key: TIMEOE_FRONTEND_ORIGIN
-        value: https://05time.github.io/-TIME-A
+        value: https://05time.github.io
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: TIMEOE_REVENUE_BUSINESS_ID
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
       - key: WHATSAPP_ACCESS_TOKEN
         sync: false
       - key: WHATSAPP_PHONE_NUMBER_ID

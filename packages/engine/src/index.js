@@ -23,8 +23,17 @@ class TimeoeEngine {
       catch(error){ task.error=error.message; task.state=task.attempts<this.maxRetries?STATES.RETRY:STATES.FAILED; if(task.state===STATES.RETRY) task.state=STATES.QUEUED; this.graph.emit('TASK_FAILED',{taskId:task.id,commandId:task.commandId,error:error.message,retry:task.state===STATES.QUEUED}); return task; }
     }));
   }
+  async run(){
+    const completed=[];
+    for(let pass=0; pass<100; pass+=1){
+      if(!this.graph.ready().length) break;
+      completed.push(...await this.runReady());
+    }
+    return completed;
+  }
 }
 
 const chamber = require('./chamber');
+const { createSupabaseAdapter } = require('./supabase-adapter');
 
-module.exports={ExecutionGraph,TimeoeEngine,STATES,...chamber};
+module.exports={ExecutionGraph,TimeoeEngine,STATES,createSupabaseAdapter,...chamber};

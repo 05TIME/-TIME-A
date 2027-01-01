@@ -20,20 +20,21 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Prepare static Next.js build
         working-directory: packages/app
         env:
+          NEXT_OUTPUT_EXPORT: "1"
           NEXT_PUBLIC_BASE_PATH: /-TIME-A
           NEXT_PUBLIC_TIMEOE_API_URL: https://time-randy.onrender.com
           NEXT_PUBLIC_SUPABASE_URL: https://tkqxqfkydxqxexgucgjr.supabase.co
@@ -41,20 +42,12 @@ jobs:
         run: |
           mv app/api /tmp/timeoe-api
           mv proxy.js /tmp/timeoe-proxy.js
-          cat > next.config.mjs <<'EOF'
-          /** @type {import('next').NextConfig} */
-          const nextConfig = {
-            output: 'export',
-            trailingSlash: true,
-            basePath: process.env.NEXT_PUBLIC_BASE_PATH || '',
-            images: { unoptimized: true },
-            reactStrictMode: true,
-          };
-          export default nextConfig;
-          EOF
+          restore() {
+            if [ -d /tmp/timeoe-api ]; then mv /tmp/timeoe-api app/api; fi
+            if [ -f /tmp/timeoe-proxy.js ]; then mv /tmp/timeoe-proxy.js proxy.js; fi
+          }
+          trap restore EXIT
           npm run build
-          mv /tmp/timeoe-api app/api
-          mv /tmp/timeoe-proxy.js proxy.js
           touch out/.nojekyll
 
       - name: Setup Pages

@@ -34,3 +34,11 @@ def test_paystack_webhook_uses_schema_income_type():
     source = read('packages/app/app/api/payments/paystack/webhook/route.js')
     assert "type: 'income'" in source
     assert "type: 'INCOME'" not in source
+
+
+def test_paystack_revenue_recording_is_concurrency_safe():
+    source = read('packages/app/app/api/payments/paystack/webhook/route.js')
+    assert 'claimPaystackRevenueLease' in source
+    assert 'revenue_lease' in source
+    assert "error?.code === '23505'" in source
+    assert 'Payment revenue recording is already in progress' in source

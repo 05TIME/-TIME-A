@@ -5,12 +5,14 @@ on:
     paths:
       - "packages/engine/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/timeoe-engine-tests.yml"
   push:
     branches: [main]
     paths:
       - "packages/engine/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/timeoe-engine-tests.yml"
 
 permissions:
@@ -21,10 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
       - name: Run engine workspace tests
         run: npm test --workspace @timeoe/engine

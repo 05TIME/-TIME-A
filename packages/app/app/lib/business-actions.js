@@ -1,12 +1,30 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+let cachedAdmin = null;
 
-if (!supabaseUrl || !supabaseSecretKey) throw new Error('Supabase server credentials are not configured');
+export function getSupabaseSecretKey() {
+  return process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+}
 
-export const supabaseAdmin = createClient(supabaseUrl, supabaseSecretKey, {
-  auth: { autoRefreshToken: false, persistSession: false }
+export function getSupabaseAdmin() {
+  if (cachedAdmin) return cachedAdmin;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseSecretKey = getSupabaseSecretKey();
+  if (!supabaseUrl || !supabaseSecretKey) {
+    throw new Error('Supabase server credentials are not configured');
+  }
+  cachedAdmin = createClient(supabaseUrl, supabaseSecretKey, {
+    auth: { autoRefreshToken: false, persistSession: false }
+  });
+  return cachedAdmin;
+}
+
+export const supabaseAdmin = new Proxy({}, {
+  get(_target, property) {
+    const client = getSupabaseAdmin();
+    const value = client[property];
+    return typeof value === 'function' ? value.bind(client) : value;
+  }
 });
 
 const SENSITIVE_ACTIONS = new Set([

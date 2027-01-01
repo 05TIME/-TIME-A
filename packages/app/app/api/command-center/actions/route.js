@@ -1,20 +1,16 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY,
-  { auth: { autoRefreshToken: false, persistSession: false } }
-);
+import { supabaseAdmin } from '../../../lib/business-actions';
+import { requireBusinessMember } from '../../../lib/auth';
 
 export async function GET(request) {
   try {
     const businessId = new URL(request.url).searchParams.get('business_id') || process.env.TIMEOE_DEFAULT_BUSINESS_ID;
-    if (!businessId) return NextResponse.json({ error: 'business_id is required' }, { status: 400 });
+    const access = await requireBusinessMember(request, businessId);
+    if (access.error) return access.error;
 
     const [{ data: actions, error: actionsError }, { data: revenue, error: revenueError }] = await Promise.all([
-      supabase.from('timeoe_business_actions').select('*').eq('business_id', businessId).order('created_at', { ascending: false }).limit(50),
-      supabase.from('transactions').select('*').eq('business_id', businessId).eq('category', 'TIMEOE_REVENUE').order('occurred_at', { ascending: false }).limit(25)
+      supabaseAdmin.from('timeoe_business_actions').select('*').eq('business_id', businessId).order('created_at', { ascending: false }).limit(50),
+      supabaseAdmin.from('transactions').select('*').eq('business_id', businessId).eq('category', 'TIMEOE_REVENUE').order('occurred_at', { ascending: false }).limit(25)
     ]);
     if (actionsError) throw actionsError;
     if (revenueError) throw revenueError;

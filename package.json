@@ -1,1 +1,19 @@
-{"name":"timeoe","private":true,"version":"0.1.0","workspaces":["packages/*"],"scripts":{"test":"npm test --workspaces --if-present"}}
+{
+  "name": "timeoe",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "npm run test:engine && npm run test:contracts",
+    "test:engine": "npm test --workspace @timeoe/engine",
+    "test:contracts": "python3 -m pytest -v --tb=short",
+    "build": "npm run build --workspace @timeoe/app",
+    "check": "node scripts/check-syntax.mjs",
+    "start": "npm run start --workspace @timeoe/app"
+  }
+}
