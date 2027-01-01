@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, emitBusinessEvent } from '../../../../lib/business-actions';
 import { recordVerifiedRevenue } from '../../../../lib/revenue';
-import { getAuthenticatedUser, requireBusinessMember } from '../../../../lib/auth';
+import { getAuthenticatedUser, isInternalAdapterUrl, requireBusinessMember } from '../../../../lib/auth';
 
 export async function POST(request, { params }) {
   let action;
@@ -43,7 +43,11 @@ export async function POST(request, { params }) {
     }
 
     const adapterHeaders = { 'content-type': 'application/json', 'x-timeoe-action-id': action.id };
-    if (process.env.TIMEOE_WORKER_SECRET) adapterHeaders['x-timeoe-worker-secret'] = process.env.TIMEOE_WORKER_SECRET;
+    // The shared worker secret authorises POST /api/worker. Send it only to a
+    // validated internal adapter on this application, never to an external provider.
+    if (process.env.TIMEOE_WORKER_SECRET && isInternalAdapterUrl(adapterUrl, request)) {
+      adapterHeaders['x-timeoe-worker-secret'] = process.env.TIMEOE_WORKER_SECRET;
+    }
     const response = await fetch(adapterUrl, { method: 'POST', headers: adapterHeaders, body: JSON.stringify({ action_id: action.id, action_type: action.action_type, business_id: action.business_id, payload: action.payload }) });
     const text = await response.text();
     if (!response.ok) throw new Error(`Provider adapter returned ${response.status}: ${text.slice(0, 500)}`);

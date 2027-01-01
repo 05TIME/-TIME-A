@@ -39,6 +39,41 @@ export function getInternalAppUrl(request) {
   return new URL(request.url).origin;
 }
 
+function originOf(value) {
+  if (!value) return null;
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+}
+
+export function isInternalAdapterUrl(adapterUrl, request) {
+  if (!adapterUrl) return false;
+  let parsed;
+  try {
+    parsed = new URL(adapterUrl, getInternalAppUrl(request));
+  } catch {
+    return false;
+  }
+  if (!['http:', 'https:'].includes(parsed.protocol)) return false;
+
+  const allowedOrigins = new Set();
+  for (const value of [
+    process.env.TIMEOE_APP_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.NEXT_PUBLIC_TIMEOE_API_URL,
+    getInternalAppUrl(request),
+    request?.url,
+  ]) {
+    const origin = originOf(value);
+    if (origin) allowedOrigins.add(origin);
+  }
+
+  if (!allowedOrigins.has(parsed.origin)) return false;
+  return parsed.pathname === '/api/adapters' || parsed.pathname.startsWith('/api/adapters/');
+}
+
 export async function requireBusinessMember(request, businessId) {
   const user = await getAuthenticatedUser(request);
   if (!user) {

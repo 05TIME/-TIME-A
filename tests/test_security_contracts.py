@@ -33,3 +33,13 @@ def test_internal_execute_calls_do_not_trust_origin_header():
     source = read('packages/app/app/api/commands/route.js')
     assert "request.headers.get('origin')" not in source
     assert 'getInternalAppUrl' in source
+
+
+def test_worker_secret_is_sent_only_to_validated_internal_adapters():
+    source = read('packages/app/app/api/business-actions/[id]/execute/route.js')
+    auth = read('packages/app/app/lib/auth.js')
+    assert 'isInternalAdapterUrl' in source
+    assert 'isInternalAdapterUrl' in auth
+    assert "adapterHeaders['x-timeoe-worker-secret'] = process.env.TIMEOE_WORKER_SECRET" in source
+    assert "if (process.env.TIMEOE_WORKER_SECRET) adapterHeaders['x-timeoe-worker-secret']" not in source
+    assert "parsed.pathname.startsWith('/api/adapters/')" in auth
